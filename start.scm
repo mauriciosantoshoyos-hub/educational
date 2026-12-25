@@ -5,20 +5,19 @@
 ;;;   ./start.scm          pull, build, and run on http://localhost:5173
 ;;;   ./start.scm check    pull, then any other ctl command (check, build, deploy...)
 ;;;
-;;; 1. Finds the packet_wrangler checkout: $PACKET_WRANGLER_DIR, else the
-;;;    checkout this script sits in, else ~/src/packet_wrangler.
+;;; 1. Finds the educational checkout: $EDUCATIONAL_DIR, else the
+;;;    checkout this script sits in, else ~/src/educational.
 ;;; 2. Clones it when missing, or pulls the latest main when present.
-;;; 3. Runs tutorials/ctl inside `guix shell` with Go, GCC (for SQLite),
+;;; 3. Runs ./ctl inside `guix shell` with Go, GCC (for SQLite),
 ;;;    Node and git, so nothing has to be installed first. `ctl dev` builds
 ;;;    the UI and the Go server and starts both (the first run downloads the
 ;;;    Go and npm packages, which takes a minute).
 ;;; A dev admin (admin / password1234) is made while the local database in
-;;; tutorials/data/ has no users; lessons need no sign-in.
+;;; data/ has no users; lessons need no sign-in.
 
 (use-modules (ice-9 match))
 
-(define repo-url "https://github.com/mauriciosantoshoyos-hub/packet_wrangler.git")
-(define app-dir "tutorials")
+(define repo-url "https://github.com/mauriciosantoshoyos-hub/educational.git")
 ;; The tools ctl needs. Without versions Guix picks its newest: Go 1.25+ and
 ;; Node 22.17+ are required (run `guix pull` once if Guix says they are old).
 (define packages '("go" "gcc-toolchain" "node" "git" "coreutils" "bash" "nss-certs" "sed" "grep" "findutils"))
@@ -47,18 +46,18 @@
   (if (on-path? "git") '("git") '("guix" "shell" "git" "--" "git")))
 
 (define (inside-checkout)
-  "Return the repo root when this script sits in a packet_wrangler checkout, else #f."
+  "Return the repo root when this script sits in an educational checkout, else #f."
   (let* ((script (canonicalize-path (car (command-line))))
-         (root (dirname (dirname script))))
+         (root (dirname script)))
     (and (file-exists? (string-append root "/.git"))
-         (file-exists? (string-append root "/" app-dir))
+         (file-exists? (string-append root "/ctl"))
          root)))
 
 (define (checkout-dir)
-  "Return where the packet_wrangler checkout lives or should go."
-  (or (getenv "PACKET_WRANGLER_DIR")
+  "Return where the educational checkout lives or should go."
+  (or (getenv "EDUCATIONAL_DIR")
       (inside-checkout)
-      (string-append (getenv "HOME") "/src/packet_wrangler")))
+      (string-append (getenv "HOME") "/src/educational")))
 
 (define (update! dir)
   "Clone the repo into DIR, or pull the latest main into it.
@@ -70,7 +69,7 @@ A failed pull (offline, or local edits) is not fatal: the current files are used
           (unless (apply run (append git (list "-C" dir "pull" "--ff-only" "origin" "main")))
             (say "Could not pull (offline, or local changes); using the files already there.")))
         (begin
-          (say "Downloading packet_wrangler into " dir)
+          (say "Downloading educational into " dir)
           (run "mkdir" "-p" (dirname dir))
           (unless (apply run (append git (list "clone" repo-url dir)))
             (die "Could not download " repo-url ". Check the network and your GitHub access."))))))
@@ -86,7 +85,7 @@ A failed pull (offline, or local edits) is not fatal: the current files are used
          (ctl-args (ctl-arguments (cdr args)))
          (command (append '("guix" "shell") packages '("--" "./ctl") ctl-args)))
     (update! dir)
-    (chdir (string-append dir "/" app-dir))
+    (chdir dir)
     (unless (getenv "ADMIN_PASSWORD") (setenv "ADMIN_PASSWORD" dev-password))
     (when (equal? ctl-args '("dev"))
       (say "Starting Tutorials on http://localhost:5173 (admin sign-in: admin / "

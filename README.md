@@ -11,7 +11,8 @@ format: [content/FORMAT.md](content/FORMAT.md).
 
 ## Run it
 
-On Guix: `./start.scm` pulls the latest `main`, then builds and starts the app
+On Guix: `./start.scm` clones this repo to `~/src/educational` (or
+`$EDUCATIONAL_DIR`) or pulls the latest `main`, then builds and starts the app
 on http://localhost:5173 (`./start.scm check` or any other ctl command works
 too). Elsewhere, with Go 1.25+, GCC, Node 22.17+: `./ctl dev`.
 
