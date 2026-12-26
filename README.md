@@ -41,3 +41,7 @@ copied from PipeTrack. One core file differs on purpose:
 `web/src/routes/+layout.svelte` lets signed-out visitors read lessons (only
 account, admin and settings pages need sign-in), and adds the theme and text
 size controls; `core.sha256` holds its new checksum.
+
+## License
+
+GPL-3.0-or-later. See [LICENSE](LICENSE).
