@@ -1,5 +1,7 @@
 # Tutorials
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/mauriciosarr)
+
 A very visual learning app: ten courses (physics, maths, chemistry, biology,
 statistics, computer science, astronomy, electronics, philosophy, logic),
 each a full arc from the basics, with interactive visuals, instant quizzes,
